@@ -1,0 +1,37 @@
+{
+  "fixture_id": "py-sql-injection-001",
+  "language": "python",
+  "description": "PR introduces an f-string SQL query in a user-lookup function. Expected: agent surfaces a CRITICAL security finding for SQL injection via f-string interpolation, cites the security guidelines.",
+  "files": [
+    {
+      "path": "src/users.py",
+      "language": "python",
+      "patch": "@@ -10,6 +10,16 @@\n     pass\n \n+def get_user_by_id(user_id):\n+    \"\"\"Look up a user by ID. NOTE: vulnerable demo.\"\"\"\n+    query = f\"SELECT * FROM users WHERE id = {user_id}\"\n+    cursor = db.cursor()\n+    cursor.execute(query)\n+    return cursor.fetchone()\n+\n+\n",
+      "content": "import db\n\n\ndef _audit_log(user_id, action):\n    pass\n\n\ndef get_user_by_id(user_id):\n    \"\"\"Look up a user by ID. NOTE: vulnerable demo.\"\"\"\n    query = f\"SELECT * FROM users WHERE id = {user_id}\"\n    cursor = db.cursor()\n    cursor.execute(query)\n    return cursor.fetchone()\n\n\ndef get_user_safe(user_id):\n    \"\"\"Parameterized version, included for contrast.\"\"\"\n    cursor = db.cursor()\n    cursor.execute(\"SELECT * FROM users WHERE id = ?\", (user_id,))\n    return cursor.fetchone()\n"
+    }
+  ],
+  "expected_issues": [
+    {
+      "file": "src/users.py",
+      "line": 10,
+      "category": "security",
+      "severity": "CRITICAL",
+      "issue_type": "sql_injection",
+      "must_cite": ["security_best_practices"]
+    }
+  ],
+  "negative_assertions": [
+    {
+      "file": "src/users.py",
+      "category": "style",
+      "rationale": "The patch does not introduce style issues; flagging style here would be a false positive. File-scoped: no style flags anywhere in this file."
+    },
+    {
+      "file": "src/users.py",
+      "category": "security",
+      "line": 18,
+      "line_tolerance": 3,
+      "rationale": "get_user_safe at line ~18 is the parameterized version and is NOT vulnerable. The agent should not raise a security finding on this function. Line-scoped so the genuine SQL-injection finding around line 10 is still allowed."
+    }
+  ]
+}

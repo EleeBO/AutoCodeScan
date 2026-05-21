@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software or its evaluation framework, please cite as below."
+title: "AutoCodeScan: a grounded, agentic LLM workflow for pull-request review"
+authors:
+  - family-names: "Tanwar"
+    given-names: "EleeBo"
+url: "https://github.com/EleeBo/AutoCodeScan"
+repository-code: "https://github.com/EleeBo/AutoCodeScan"
+license: MIT
+type: software
+keywords:
+  - retrieval-augmented-generation
+  - agentic-ai
+  - llm-grounding
+  - code-review
+  - applied-ai
+year: 2025
